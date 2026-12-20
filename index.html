@@ -118,12 +118,14 @@ for(let j=0;j<(strong?64:32);j++){let a=j*2.399,r=e*(strong?110:70)*(.55+(j%7)/1
 if(strong){g.globalAlpha=(.6*(1-f)*.55)*.576;let beam=g.createLinearGradient(0,y-h*2.5,0,y);beam.addColorStop(0,c+'00');beam.addColorStop(.5,c+'99');beam.addColorStop(1,c+'00');g.fillStyle=beam;g.fillRect(180-22*(1-f),y-h*2.5,44*(1-f),h*2.5)}
 }g.restore();}
 let dying=false,peakCombo=0,waiting=false,runWeek="";function weekKey(offset=0){const d=new Date(Date.now()+9*3600000);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)+offset*7);return d.toISOString().slice(0,10)}
-function stepY(d){return d>=0?320-70*(1-Math.pow(.76,d))/.24:320+62*(Math.pow(1.28,-d)-1)/.28;}
+function stepY(d){return d>=0?320-70*(1-Math.pow(.64,d))/.36:320+62*(Math.pow(1.28,-d)-1)/.28;}
+// Widen horizontal perspective for upcoming stairs independently of stone size.
+function stepXScale(d,scale){return d<=1?scale:.70*Math.pow(.90,d-1);}
 function draw(now,hideHero=false){const H=g.canvas.height/2,top=(440-H)/2;rect(0,top,360,H,'#777e9c');if(bg.complete&&bg.naturalWidth){const scale=Math.max(360/bg.naturalWidth,H/bg.naturalHeight),w=Math.max(360,bg.naturalWidth*scale*.72),h=bg.naturalHeight*scale;g.drawImage(bg,(360-w)/2,top+(H-h)/2,w,h)}rect(0,top,360,H,'rgba(55,61,89,.36)');let p=motion?Math.min(1,(now-motion.t)/105):0,e=p*p*(3-2*p),shift=motion?(path[1]-path[0])*e:0;for(let i=6;i>=-past.length;i--){
 let d=i-e, pos=i<0?past[-i-1]:path[i];
 let scale=d>=0?Math.pow(.70,d):Math.min(2.35,Math.pow(1.50,-d));
 let sy=stepY(d);
-let sx=180+(pos-path[0]-shift)*60*scale;
+let sx=180+(pos-path[0]-shift)*60*stepXScale(d,scale);
 g.save();g.globalAlpha=d<0?Math.max(0,1+d*.42):Math.pow(.78,d)*Math.max(0,Math.min(1,6-d));
 g.translate(Math.round(sx),Math.round(sy));g.scale(scale,scale);stone(0,0);g.restore();
 }let y=320-Math.sin(p*Math.PI)*19,img=(motion?climbs:imgs)[pick];if(img.complete&&img.naturalWidth){let baseH=98*([5,6,8].includes(pick)?0.88:1),h=img.height/2,w=img.width/2;aura(now,y,baseH);g.save();g.translate(180,Math.round(y));g.scale(face,1);if(!hideHero)g.drawImage(img,-Math.round(w)/2,-h,w,h);g.restore()}let x=120;rect(x-2,y-87,12,76,'#d6b478');rect(x,y-85,8,72,'#29263a');rect(x,y-13-72*hp/100,8,72*hp/100,hp<25?'#e85e69':hp<50?'#e4b45e':'#73d6a2');text('HP',x+4,y-92,10);if(combo>=50){comboExplosion(now,247,y-58);neonCombo('×'+combo,247,y-60,23,combo>=100);neonCombo('COMBO',247,y-45,10,combo>=100);}else if(combo){text('×'+combo,247,y-60,23);text('COMBO',247,y-45,10);}let a=now-burst;if(a<1400){g.globalAlpha=1-a/1400;for(let i=0;i<70;i++){let ang=i*2.4,r=a*.11;rect(180+Math.cos(ang)*r,285+Math.sin(ang)*r,3,3,'#ffe2a0')}text(Math.floor(score/100)*100+' F',180,75,40);g.globalAlpha=1}}let ac,master,bgmGain,timer,music=true,sfx=true,beat=0,volume=70,bgmVolume=70,paused=false,pauseAt=0;
